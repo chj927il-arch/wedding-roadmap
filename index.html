@@ -117,6 +117,36 @@
     color:#fff; cursor:pointer; font-size:14px;
   }
   footer{text-align:center; color:var(--muted); font-size:12px; margin-top:30px;}
+
+  @media (max-width: 600px){
+    body{padding:14px;}
+    h1{font-size:20px;}
+    .sub{font-size:12.5px; margin-bottom:14px;}
+    .panel{padding:14px; border-radius:14px; margin-bottom:14px;}
+    .date-row{gap:8px;}
+    .date-row label{flex-basis:100%;}
+    #weddingDate, #totalBudget, #shareCodeInput{width:100% !important; flex:1 1 auto;}
+    .dday{font-size:17px;}
+    #shareConnectBtn{flex:1 1 auto;}
+    .filters{flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; padding-bottom:4px; margin-bottom:12px;}
+    .filters button{flex-shrink:0;}
+    .banner{font-size:12.5px; padding:10px 12px;}
+    .item-row{flex-wrap:wrap; gap:8px; padding:12px;}
+    .item .cat{min-width:0; order:1;}
+    .item .checkbox{order:0;}
+    .item .info{order:3; flex-basis:100%; min-width:100%;}
+    .item .when{order:2; margin-left:auto; text-align:right; min-width:0;}
+    .item .title{font-size:14px;}
+    .item .desc{font-size:11.5px;}
+    .memo-panel{padding:0 12px 12px 12px;}
+    .memo-cost-row{flex-direction:column; gap:8px;}
+    .memo-cost-row input[type=number]{width:100%;}
+    .budget-summary{gap:12px 16px;}
+    .budget-stat{min-width:42%;}
+    .budget-stat .num{font-size:15px;}
+    .add-form{flex-direction:column; align-items:stretch;}
+    .add-form select, .add-form input, .add-form button{width:100%;}
+  }
 </style>
 </head>
 <body>
