@@ -76,6 +76,21 @@
   }
   .item .when .wedding-diff{font-size:10px; color:var(--muted); margin-top:3px;}
   .tag.late{background:var(--late); color:#8a2f2f;}
+  .budget-summary{
+    display:flex; gap:18px; flex-wrap:wrap; margin-bottom:16px; padding-bottom:16px;
+    border-bottom:1px solid var(--border);
+  }
+  .budget-stat{min-width:110px;}
+  .budget-stat .num{font-size:18px; font-weight:700;}
+  .budget-stat .num.over{color:#b94a4a;}
+  .budget-stat .lbl{font-size:12px; color:var(--muted); margin-top:2px;}
+  .budget-bar{
+    height:8px; border-radius:5px; background:#f2e6e6; overflow:hidden; margin-top:10px; flex-basis:100%;
+  }
+  .budget-bar > div{height:100%; background:var(--accent-dark);}
+  .memo-cost-row{display:flex; gap:10px; margin-top:10px; flex-wrap:wrap;}
+  .memo-cost-row label{font-size:12px; color:var(--muted); display:flex; flex-direction:column; gap:4px;}
+  .memo-cost-row input[type=number]{width:140px;}
   .tag.soon{background:var(--soon); color:#8a6100;}
   .tag.done{background:var(--done); color:#2f6b4c;}
   .tag.future{background:#eee; color:var(--muted);}
@@ -115,6 +130,10 @@
     <input type="date" id="weddingDate">
     <span id="ddayText" class="dday"></span>
   </div>
+  <div class="date-row" style="margin-top:10px;">
+    <label for="totalBudget" style="font-size:14px; color:var(--muted);">총 예산(원)</label>
+    <input type="number" id="totalBudget" placeholder="예: 30000000" style="width:180px;">
+  </div>
   <div class="progress-wrap" id="progressWrap" style="display:none;">
     <div class="progress-bar"><div id="progressFill" style="width:0%;"></div></div>
     <div class="progress-label" id="progressLabel"></div>
@@ -122,6 +141,7 @@
 </div>
 
 <div class="panel" id="mainPanel" style="display:none;">
+  <div class="budget-summary" id="budgetSummary"></div>
   <div id="upcomingBanner"></div>
   <div class="filters" id="filters"></div>
   <div class="timeline" id="timeline"></div>
@@ -183,6 +203,8 @@ const newCatSel = document.getElementById('newCat');
 const newTitleInput = document.getElementById('newTitle');
 const newOffsetInput = document.getElementById('newOffset');
 const addBtn = document.getElementById('addBtn');
+const totalBudgetInput = document.getElementById('totalBudget');
+const budgetSummary = document.getElementById('budgetSummary');
 
 const STORAGE_KEY = 'wedding_roadmap_v1';
 let currentFilter = "전체";
@@ -207,6 +229,10 @@ function formatDate(d){
 function daysBetween(a,b){
   const MS = 24*3600*1000;
   return Math.round((b - a)/MS);
+}
+
+function formatWon(n){
+  return (n || 0).toLocaleString('ko-KR') + '원';
 }
 
 newCatSel.innerHTML = DEFAULT_CATS.map(c=>`<option value="${c}">${c}</option>`).join('');
@@ -260,6 +286,24 @@ function render(){
   progressFill.style.width = pct + '%';
   progressLabel.textContent = `${doneCount} / ${realTasks.length}개 완료 (${pct}%)`;
 
+  // budget summary
+  const totalBudget = Number(state.totalBudget) || 0;
+  let estSum = 0, actualSum = 0;
+  realTasks.forEach(t=>{
+    estSum += Number(state['cost_est_' + t.id]) || 0;
+    actualSum += Number(state['cost_actual_' + t.id]) || 0;
+  });
+  const spentForBar = actualSum || estSum;
+  const budgetPct = totalBudget ? Math.min(100, Math.round(spentForBar / totalBudget * 100)) : 0;
+  const isOver = totalBudget > 0 && (totalBudget - actualSum) < 0;
+  budgetSummary.innerHTML = `
+    <div class="budget-stat"><div class="num">${formatWon(totalBudget)}</div><div class="lbl">총 예산</div></div>
+    <div class="budget-stat"><div class="num">${formatWon(estSum)}</div><div class="lbl">예상 비용 합계</div></div>
+    <div class="budget-stat"><div class="num">${formatWon(actualSum)}</div><div class="lbl">실제 지출 합계</div></div>
+    <div class="budget-stat"><div class="num ${isOver?'over':''}">${formatWon(totalBudget - actualSum)}</div><div class="lbl">${isOver ? '예산 초과' : '남은 예산'}</div></div>
+    ${totalBudget ? `<div class="budget-bar"><div style="width:${budgetPct}%; background:${isOver ? '#b94a4a' : 'var(--accent-dark)'};"></div></div>` : ''}
+  `;
+
   // upcoming banner: nearest not-checked, not-past-due-too-long item
   const next = items.find(t => !t.checked && t.id !== 'dday');
   if(next){
@@ -296,6 +340,10 @@ function render(){
 
     const note = state[noteKey] || '';
     const isOpen = openMemoId === t.id;
+    const estKey = 'cost_est_' + t.id;
+    const actualKey = 'cost_actual_' + t.id;
+    const estVal = state[estKey] || '';
+    const actualVal = state[actualKey] || '';
 
     const div = document.createElement('div');
     div.className = 'item' + (checked ? ' checked' : '');
@@ -315,6 +363,10 @@ function render(){
       </div>
       <div class="memo-panel ${isOpen ? 'open' : ''}">
         <textarea placeholder="메모를 입력하세요 (업체명, 연락처, 가격, 예약번호 등)">${note}</textarea>
+        <div class="memo-cost-row">
+          <label>예상 비용(원)<input type="number" class="cost-est" value="${estVal}" placeholder="0"></label>
+          <label>실제 비용(원)<input type="number" class="cost-actual" value="${actualVal}" placeholder="0"></label>
+        </div>
         ${isCustom ? '<button class="del-btn">이 항목 삭제</button>' : ''}
       </div>
     `;
@@ -336,6 +388,23 @@ function render(){
       s[noteKey] = e.target.value;
       saveState(s);
     });
+    const estInput = div.querySelector('.cost-est');
+    const actualInput = div.querySelector('.cost-actual');
+    [estInput, actualInput].forEach(inp=>{
+      inp.addEventListener('click', e=>e.stopPropagation());
+    });
+    estInput.addEventListener('input', (e)=>{
+      const s = loadState();
+      s[estKey] = e.target.value;
+      saveState(s);
+    });
+    estInput.addEventListener('change', ()=>{ openMemoId = t.id; render(); });
+    actualInput.addEventListener('input', (e)=>{
+      const s = loadState();
+      s[actualKey] = e.target.value;
+      saveState(s);
+    });
+    actualInput.addEventListener('change', ()=>{ openMemoId = t.id; render(); });
     const delBtn = div.querySelector('.del-btn');
     if(delBtn){
       delBtn.addEventListener('click', (e)=>{
@@ -344,6 +413,8 @@ function render(){
         s.customTasks = (s.customTasks || []).filter(ct => ct.id !== t.id);
         delete s[key];
         delete s[noteKey];
+        delete s[estKey];
+        delete s[actualKey];
         saveState(s);
         openMemoId = null;
         render();
@@ -359,6 +430,13 @@ dateInput.addEventListener('change', ()=>{
   saveState(s);
   render();
 });
+
+totalBudgetInput.addEventListener('input', (e)=>{
+  const s = loadState();
+  s.totalBudget = e.target.value;
+  saveState(s);
+});
+totalBudgetInput.addEventListener('change', render);
 
 addBtn.addEventListener('click', ()=>{
   const title = newTitleInput.value.trim();
@@ -382,6 +460,9 @@ addBtn.addEventListener('click', ()=>{
   const s = loadState();
   if(s.weddingDate){
     dateInput.value = s.weddingDate;
+  }
+  if(s.totalBudget){
+    totalBudgetInput.value = s.totalBudget;
   }
   render();
 })();
