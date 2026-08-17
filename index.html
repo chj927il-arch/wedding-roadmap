@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>웨딩 로드맵</title>
+<style>
+  :root{
+    --bg:#fdf6f3; --card:#ffffff; --accent:#d98a99; --accent-dark:#b96475;
+    --text:#3a2c2f; --muted:#8a7a7d; --border:#f0dfe1;
+    --done:#c9e4d8; --soon:#ffe6b0; --late:#f8c9c9;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:"Pretendard","Apple SD Gothic Neo",sans-serif;
+    background:var(--bg); color:var(--text); padding:24px;
+  }
+  h1{font-size:24px; margin:0 0 4px;}
+  .sub{color:var(--muted); margin-bottom:20px; font-size:14px;}
+  .panel{
+    background:var(--card); border:1px solid var(--border); border-radius:16px;
+    padding:20px; margin-bottom:20px; box-shadow:0 2px 8px rgba(0,0,0,0.03);
+  }
+  .date-row{display:flex; gap:12px; align-items:center; flex-wrap:wrap;}
+  input[type=date], input[type=text], input[type=number]{
+    padding:10px 14px; border-radius:10px; border:1px solid var(--border);
+    font-size:15px; color:var(--text); font-family:inherit;
+  }
+  select{
+    padding:10px 12px; border-radius:10px; border:1px solid var(--border);
+    font-size:14px; color:var(--text); font-family:inherit; background:#fff;
+  }
+  .dday{font-size:20px; font-weight:700; color:var(--accent-dark);}
+  .progress-wrap{margin-top:14px;}
+  .progress-bar{
+    height:10px; border-radius:6px; background:#f2e6e6; overflow:hidden;
+  }
+  .progress-bar > div{height:100%; background:var(--accent); transition:width .3s;}
+  .progress-label{font-size:12px; color:var(--muted); margin-top:6px;}
+  .banner{
+    display:flex; align-items:center; gap:10px; padding:12px 16px; border-radius:12px;
+    background:#fff3e0; border:1px solid #ffe0b2; margin-bottom:16px; font-size:14px;
+  }
+  .banner b{color:var(--accent-dark);}
+  .filters{display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap;}
+  .filters button{
+    padding:6px 14px; border-radius:20px; border:1px solid var(--border);
+    background:#fff; cursor:pointer; font-size:13px; color:var(--muted);
+  }
+  .filters button.active{background:var(--accent); color:#fff; border-color:var(--accent);}
+  .timeline{display:flex; flex-direction:column; gap:10px;}
+  .item{
+    border-radius:12px; border:1px solid var(--border); background:#fff;
+    overflow:hidden;
+  }
+  .item.checked{opacity:0.55;}
+  .item-row{
+    display:flex; align-items:center; gap:14px; padding:14px 16px; cursor:pointer;
+  }
+  .item .checkbox{width:20px; height:20px; flex-shrink:0; cursor:pointer;}
+  .item .cat{
+    font-size:11px; padding:3px 8px; border-radius:6px; background:#f5eceb;
+    color:var(--accent-dark); white-space:nowrap; flex-shrink:0; min-width:64px; text-align:center;
+  }
+  .item .info{flex:1; min-width:0;}
+  .item .title{font-weight:600; font-size:15px;}
+  .item .desc{font-size:12px; color:var(--muted); margin-top:2px;}
+  .item .when{
+    text-align:right; flex-shrink:0; font-size:13px; min-width:130px;
+  }
+  .item .when .date{font-weight:600;}
+  .item .when .date .label{font-weight:400; color:var(--muted); margin-right:2px;}
+  .item .when .tag{
+    display:inline-block; margin-top:2px; font-size:11px; padding:2px 8px;
+    border-radius:10px;
+  }
+  .item .when .wedding-diff{font-size:10px; color:var(--muted); margin-top:3px;}
+  .tag.late{background:var(--late); color:#8a2f2f;}
+  .tag.soon{background:var(--soon); color:#8a6100;}
+  .tag.done{background:var(--done); color:#2f6b4c;}
+  .tag.future{background:#eee; color:var(--muted);}
+  .memo-panel{
+    display:none; padding:0 16px 14px 50px; border-top:1px dashed var(--border);
+  }
+  .memo-panel.open{display:block;}
+  .memo-panel textarea{
+    width:100%; min-height:70px; margin-top:10px; padding:10px; border-radius:8px;
+    border:1px solid var(--border); font-family:inherit; font-size:13px; resize:vertical;
+  }
+  .memo-panel .del-btn{
+    margin-top:8px; font-size:12px; color:#b94a4a; background:none; border:none; cursor:pointer;
+    padding:4px 0;
+  }
+  .empty{text-align:center; color:var(--muted); padding:40px 0;}
+  .add-form{
+    display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; padding-top:16px;
+    border-top:1px solid var(--border); align-items:center;
+  }
+  .add-form input[type=text]{flex:1; min-width:160px;}
+  .add-form button{
+    padding:10px 18px; border-radius:10px; border:none; background:var(--accent-dark);
+    color:#fff; cursor:pointer; font-size:14px;
+  }
+  footer{text-align:center; color:var(--muted); font-size:12px; margin-top:30px;}
+</style>
+</head>
+<body>
+
+<h1>💍 웨딩 로드맵</h1>
+<div class="sub">결혼식 날짜를 입력하면 언제 무엇을 준비해야 하는지 자동으로 알려드려요. 각 항목을 클릭하면 메모를 남길 수 있어요.</div>
+
+<div class="panel">
+  <div class="date-row">
+    <label for="weddingDate" style="font-size:14px; color:var(--muted);">결혼식 날짜</label>
+    <input type="date" id="weddingDate">
+    <span id="ddayText" class="dday"></span>
+  </div>
+  <div class="progress-wrap" id="progressWrap" style="display:none;">
+    <div class="progress-bar"><div id="progressFill" style="width:0%;"></div></div>
+    <div class="progress-label" id="progressLabel"></div>
+  </div>
+</div>
+
+<div class="panel" id="mainPanel" style="display:none;">
+  <div id="upcomingBanner"></div>
+  <div class="filters" id="filters"></div>
+  <div class="timeline" id="timeline"></div>
+
+  <div class="add-form">
+    <select id="newCat"></select>
+    <input type="text" id="newTitle" placeholder="할 일 이름 (예: 폐백 준비)">
+    <input type="number" id="newOffset" placeholder="결혼식 며칠 전" style="width:140px;">
+    <button id="addBtn">+ 항목 추가</button>
+  </div>
+</div>
+
+<div class="panel" id="placeholder">
+  <div class="empty">위에서 결혼식 날짜를 선택하면 준비 로드맵이 나타납니다.</div>
+</div>
+
+<footer>일정은 일반적인 기준이며 예식장/업체 사정에 따라 조정이 필요할 수 있어요.</footer>
+
+<script>
+// offsetDays: 결혼식으로부터 며칠 전에 시작/완료(마감)해야 하는지
+const BASE_TASKS = [
+  {id:"venue_tour", cat:"예식장", title:"웨딩홀 투어 & 계약", desc:"인기 웨딩홀은 1년 전부터 예약이 차기 시작. 예산·인원·위치 고려해 3~4곳 비교", offset:365},
+  {id:"dress_shop", cat:"스드메", title:"드레스샵 투어 & 계약", desc:"실물 핏, 디자이너 스타일, 가격대 비교 후 계약", offset:180},
+  {id:"studio_book", cat:"스드메", title:"스튜디오 촬영(원판) 예약", desc:"본식 스냅/원판 촬영 업체 예약", offset:150},
+  {id:"studio_shoot", cat:"스드메", title:"스튜디오 웨딩 촬영일", desc:"원판 촬영 진행 (보통 본식 4~5개월 전)", offset:135},
+  {id:"suit_confirm", cat:"예복", title:"신랑 예복 원단·컬러 확정", desc:"맞춤 예복은 제작 기간이 필요하니 미리 확정", offset:110},
+  {id:"makeup_book", cat:"메이크업", title:"본식 메이크업샵 예약", desc:"원하는 실장님/스타일로 예약 확정", offset:100},
+  {id:"honsu_list", cat:"혼수", title:"혼수 가전·가구 리스트업", desc:"냉장고·세탁기·가구 등 필요 목록 작성 및 예산 산정", offset:100},
+  {id:"honeymoon_book", cat:"신혼여행", title:"신혼여행지 & 항공권 예약", desc:"성수기 항공권은 빨리 예약할수록 저렴", offset:100},
+  {id:"honsu_buy", cat:"혼수", title:"혼수 가전·가구 구매 완료", desc:"배송/설치 일정 고려해 여유있게 구매", offset:60},
+  {id:"invite_design", cat:"청첩장", title:"청첩장 사진 선정 & 디자인 확정", desc:"원판 사진 중 선정, 문구·디자인 제작", offset:75},
+  {id:"gift_prep", cat:"예단예물", title:"예단·예물 준비", desc:"양가 상의 후 예물(반지 등) 및 예단 준비", offset:70},
+  {id:"invite_send", cat:"청첩장", title:"청첩장 발송 시작", desc:"모바일+실물 청첩장 순차 발송", offset:60},
+  {id:"venue_detail", cat:"예식장", title:"웨딩홀 세부 옵션 협의", desc:"식순, 케이터링, 폐백실, 주차 등 세부사항 확정", offset:45},
+  {id:"dress_fit", cat:"스드메", title:"본식 드레스 가봉", desc:"체형 변화 반영해 최종 가봉", offset:30},
+  {id:"parents_makeup", cat:"메이크업", title:"혼주 한복·메이크업 예약 확정", desc:"양가 어머니 한복 및 메이크업 예약", offset:30},
+  {id:"emcee", cat:"기타", title:"사회자·축가·부케순이 섭외", desc:"지인 또는 업체 섭외 및 리허설 일정 조율", offset:30},
+  {id:"invite_deadline", cat:"청첩장", title:"청첩장 발송 마감", desc:"참석 여부 취합 시작", offset:21},
+  {id:"headcount", cat:"예식장", title:"최종 참석 인원 웨딩홀 통보", desc:"식사 인원 및 좌석 배치 확정", offset:14},
+  {id:"makeup_rehearsal", cat:"메이크업", title:"메이크업 리허설", desc:"본식 전 최종 리허설로 스타일 확인", offset:14},
+  {id:"marriage_doc", cat:"기타", title:"혼인신고 서류 준비", desc:"혼인신고서, 신분증, 도장 등 준비", offset:10},
+  {id:"final_check", cat:"기타", title:"신혼여행 짐 & 최종 점검", desc:"청첩장 답례품, 예물, 축의금함 등 최종 점검", offset:3},
+  {id:"dday", cat:"D-day", title:"결혼식 당일", desc:"축하드립니다! 🎉", offset:0},
+];
+
+const DEFAULT_CATS = ["예식장","스드메","예복","메이크업","혼수","신혼여행","청첩장","예단예물","기타"];
+
+const dateInput = document.getElementById('weddingDate');
+const ddayText = document.getElementById('ddayText');
+const mainPanel = document.getElementById('mainPanel');
+const placeholder = document.getElementById('placeholder');
+const timelineEl = document.getElementById('timeline');
+const filtersEl = document.getElementById('filters');
+const progressWrap = document.getElementById('progressWrap');
+const progressFill = document.getElementById('progressFill');
+const progressLabel = document.getElementById('progressLabel');
+const upcomingBanner = document.getElementById('upcomingBanner');
+const newCatSel = document.getElementById('newCat');
+const newTitleInput = document.getElementById('newTitle');
+const newOffsetInput = document.getElementById('newOffset');
+const addBtn = document.getElementById('addBtn');
+
+const STORAGE_KEY = 'wedding_roadmap_v1';
+let currentFilter = "전체";
+let openMemoId = null;
+
+function loadState(){
+  try{ return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); }catch(e){ return {}; }
+}
+function saveState(state){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function getAllTasks(state){
+  const custom = state.customTasks || [];
+  return [...BASE_TASKS, ...custom];
+}
+
+function formatDate(d){
+  return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function daysBetween(a,b){
+  const MS = 24*3600*1000;
+  return Math.round((b - a)/MS);
+}
+
+newCatSel.innerHTML = DEFAULT_CATS.map(c=>`<option value="${c}">${c}</option>`).join('');
+
+function render(){
+  const state = loadState();
+  const val = dateInput.value;
+  if(!val){
+    mainPanel.style.display = 'none';
+    placeholder.style.display = 'block';
+    ddayText.textContent = '';
+    progressWrap.style.display = 'none';
+    return;
+  }
+  const wedding = new Date(val + 'T00:00:00');
+  const today = new Date();
+  today.setHours(0,0,0,0);
+
+  const dday = daysBetween(today, wedding);
+  ddayText.textContent = dday === 0 ? 'D-DAY 🎉' : (dday > 0 ? `D-${dday}` : `D+${-dday}`);
+
+  mainPanel.style.display = 'block';
+  placeholder.style.display = 'none';
+
+  const allTasks = getAllTasks(state);
+  const CATS = ["전체", ...Array.from(new Set(allTasks.map(t=>t.cat)))];
+
+  // filters
+  filtersEl.innerHTML = '';
+  CATS.forEach(c=>{
+    const btn = document.createElement('button');
+    btn.textContent = c;
+    if(c === currentFilter) btn.classList.add('active');
+    btn.onclick = ()=>{ currentFilter = c; render(); };
+    filtersEl.appendChild(btn);
+  });
+
+  // build tasks with dates, sorted by date ascending
+  const items = allTasks.map((t)=>{
+    const taskDate = new Date(wedding);
+    taskDate.setDate(taskDate.getDate() - t.offset);
+    const checked = !!state['task_' + t.id];
+    return {...t, date: taskDate, checked};
+  }).sort((a,b)=> a.date - b.date);
+
+  // progress
+  const realTasks = items.filter(t=>t.id !== 'dday');
+  const doneCount = realTasks.filter(t=>t.checked).length;
+  const pct = realTasks.length ? Math.round(doneCount/realTasks.length*100) : 0;
+  progressWrap.style.display = 'block';
+  progressFill.style.width = pct + '%';
+  progressLabel.textContent = `${doneCount} / ${realTasks.length}개 완료 (${pct}%)`;
+
+  // upcoming banner: nearest not-checked, not-past-due-too-long item
+  const next = items.find(t => !t.checked && t.id !== 'dday');
+  if(next){
+    const diff = daysBetween(today, next.date);
+    const diffText = diff < 0 ? `<b style="color:#b94a4a;">${-diff}일 지남</b>` : (diff===0? '<b>오늘 마감</b>' : `<b>D-${diff}</b>`);
+    upcomingBanner.innerHTML = `<div class="banner">📌 다음 할 일: <b>${next.title}</b> — 마감 ${formatDate(next.date)} (${diffText})</div>`;
+  } else {
+    upcomingBanner.innerHTML = '';
+  }
+
+  timelineEl.innerHTML = '';
+  const filtered = items.filter(t => currentFilter === '전체' || t.cat === currentFilter);
+
+  if(filtered.length === 0){
+    timelineEl.innerHTML = '<div class="empty">해당 카테고리 항목이 없습니다.</div>';
+    return;
+  }
+
+  filtered.forEach(t=>{
+    const key = 'task_' + t.id;
+    const noteKey = 'note_' + t.id;
+    const checked = t.checked;
+    const diff = daysBetween(today, t.date);
+    const isCustom = !!t.custom;
+
+    const weddingDiff = daysBetween(today, wedding);
+    const weddingDiffText = weddingDiff === 0 ? '결혼식 당일' : (weddingDiff > 0 ? `결혼식까지 D-${weddingDiff}` : `결혼식 D+${-weddingDiff}`);
+
+    let tagClass, tagText;
+    if(checked){ tagClass='done'; tagText='완료'; }
+    else if(diff < 0){ tagClass='late'; tagText=`마감 ${-diff}일 지남`; }
+    else if(diff <= 14){ tagClass='soon'; tagText = diff===0? '오늘 마감':`마감 D-${diff}`; }
+    else { tagClass='future'; tagText = `마감 D-${diff}`; }
+
+    const note = state[noteKey] || '';
+    const isOpen = openMemoId === t.id;
+
+    const div = document.createElement('div');
+    div.className = 'item' + (checked ? ' checked' : '');
+    div.innerHTML = `
+      <div class="item-row">
+        <input type="checkbox" class="checkbox" ${checked?'checked':''}>
+        <span class="cat">${t.cat}</span>
+        <div class="info">
+          <div class="title">${t.title}</div>
+          <div class="desc">${t.desc}</div>
+        </div>
+        <div class="when">
+          <div class="date"><span class="label">마감</span>${formatDate(t.date)}</div>
+          <span class="tag ${tagClass}">${tagText}</span>
+          <div class="wedding-diff">${weddingDiffText}</div>
+        </div>
+      </div>
+      <div class="memo-panel ${isOpen ? 'open' : ''}">
+        <textarea placeholder="메모를 입력하세요 (업체명, 연락처, 가격, 예약번호 등)">${note}</textarea>
+        ${isCustom ? '<button class="del-btn">이 항목 삭제</button>' : ''}
+      </div>
+    `;
+    div.querySelector('.checkbox').addEventListener('change', (e)=>{
+      const s = loadState();
+      s[key] = e.target.checked;
+      saveState(s);
+      render();
+    });
+    div.querySelector('.item-row').addEventListener('click', (e)=>{
+      if(e.target.classList.contains('checkbox')) return;
+      openMemoId = (openMemoId === t.id) ? null : t.id;
+      render();
+    });
+    const textarea = div.querySelector('textarea');
+    textarea.addEventListener('click', e=>e.stopPropagation());
+    textarea.addEventListener('input', (e)=>{
+      const s = loadState();
+      s[noteKey] = e.target.value;
+      saveState(s);
+    });
+    const delBtn = div.querySelector('.del-btn');
+    if(delBtn){
+      delBtn.addEventListener('click', (e)=>{
+        e.stopPropagation();
+        const s = loadState();
+        s.customTasks = (s.customTasks || []).filter(ct => ct.id !== t.id);
+        delete s[key];
+        delete s[noteKey];
+        saveState(s);
+        openMemoId = null;
+        render();
+      });
+    }
+    timelineEl.appendChild(div);
+  });
+}
+
+dateInput.addEventListener('change', ()=>{
+  const s = loadState();
+  s.weddingDate = dateInput.value;
+  saveState(s);
+  render();
+});
+
+addBtn.addEventListener('click', ()=>{
+  const title = newTitleInput.value.trim();
+  const offset = parseInt(newOffsetInput.value, 10);
+  if(!title || isNaN(offset)){
+    alert('할 일 이름과 결혼식 며칠 전인지(숫자)를 입력해주세요.');
+    return;
+  }
+  const s = loadState();
+  s.customTasks = s.customTasks || [];
+  const id = 'custom_' + title.replace(/\s+/g,'') + '_' + s.customTasks.length + '_' + offset;
+  s.customTasks.push({id, cat:newCatSel.value, title, desc:'직접 추가한 항목', offset, custom:true});
+  saveState(s);
+  newTitleInput.value = '';
+  newOffsetInput.value = '';
+  render();
+});
+
+// restore saved date
+(function init(){
+  const s = loadState();
+  if(s.weddingDate){
+    dateInput.value = s.weddingDate;
+  }
+  render();
+})();
+</script>
+</body>
+</html>
